@@ -1,0 +1,19 @@
+{
+  "error": {
+    "speaker": "The speaker can't be reached",
+    "station": "This station is not in the list of this radio"
+  },
+  "setup": {
+    "title": "Set up radio",
+    "subtitle": "Choose a speaker and your stations",
+    "speaker": "Speaker",
+    "searching": "Looking for speakers…",
+    "flow": "Another speaker (with a Flow)",
+    "flowHint": "Create a Flow with the card ‘A station started’ and pass the URL tag to your speaker.",
+    "stations": "Stations",
+    "stationsHint": "Tap them in the order you want to swipe through on the Portal.",
+    "name": "Name",
+    "save": "Save",
+    "missing": "not found"
+  }
+}

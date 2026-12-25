@@ -1,0 +1,5 @@
+{
+  "type": "mdns-sd",
+  "mdns-sd": { "name": "heos-audio", "protocol": "tcp" },
+  "id": "{{txt.did}}"
+}

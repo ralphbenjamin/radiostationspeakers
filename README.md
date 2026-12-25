@@ -1,0 +1,52 @@
+# Portal Radio
+
+Homey-app die radiozenders op de Homey Portal zet, met het logo van de zender op het scherm.
+
+Een radio is in Homey een speaker-apparaat. Daardoor werkt hij op de Portal zoals elke speaker:
+
+- het zenderlogo staat als albumhoes op het scherm;
+- vegen kiest de volgende zender;
+- de ring regelt het volume van de gekozen speaker.
+
+Een radio met één zender krijgt het logo van die zender als icoon, handig als snelkoppeling.
+
+## Speakers
+
+| Speaker | Aansturing |
+|---|---|
+| Google Cast (Nest, Chromecast, speakergroepen) | Rechtstreeks, CASTV2 (`lib/cast.js`) |
+| HEOS (Denon, Marantz) | Rechtstreeks, UPnP op poort 60006 (`lib/heos.js`) |
+| Andere, zoals HomePod | Via een Flow: kaart "Een zender is gestart" met de tag URL |
+
+In stand-by negeert een Marantz-receiver het volume. Hij start dan op het volume van de vorige keer.
+
+## Installeren
+
+Nodig: Node.js 22 en een Homey Pro met versie 12.4.0 of hoger. Voer dit uit in de map van de app zelf, niet met `-p` vanuit een andere map.
+
+```bash
+npx homey@4.4.0 login
+npx homey@4.4.0 app install
+```
+
+Voeg daarna in de Homey-app een apparaat toe: Portal Radio > Radio. Zenders of speaker wijzigen kan later via Repareren.
+
+## Ontwikkelen
+
+```bash
+npm test
+npx homey@4.4.0 app validate --level publish
+```
+
+`app.json` wordt gemaakt uit `.homeycompose/` en de `*.compose.json`-bestanden. Pas dus die bestanden aan.
+`drivers/radio/pair/setup.html` en `drivers/radio/repair/setup.html` moeten gelijk blijven.
+
+### Zender toevoegen
+
+1. Zet de zender in `data/stations.json`, met een MP3-stream.
+2. Voeg het logo toe als `assets/stations/<id>.png` (500x500) en `assets/thumbs/<id>.jpg` (160x160). Houd ruimte langs de rand, want het scherm is rond.
+3. Voeg het icoon toe als `drivers/radio/assets/stations/<id>.svg`: één kleur, 960x960 en gecentreerd.
+
+## Logo's
+
+De namen en logo's zijn van de zenders zelf. Zoek uit of je ze mag gebruiken voordat je de app of deze repository openbaar maakt.

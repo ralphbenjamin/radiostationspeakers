@@ -1,0 +1,22 @@
+{
+  "id": "nl.portalradio",
+  "version": "1.2.0",
+  "compatibility": ">=12.4.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": ["local"],
+  "name": { "en": "Portal Radio", "nl": "Portal Radio" },
+  "description": {
+    "en": "Radio stations on your Homey Portal",
+    "nl": "Radiozenders op je Homey Portal"
+  },
+  "category": "music",
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": { "name": "Ralph" },
+  "brandColor": "#C2185B"
+}

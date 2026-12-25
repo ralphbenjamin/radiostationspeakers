@@ -1,0 +1,1 @@
+Radiozenders op je Homey Portal, met het logo van de zender op het scherm. Veeg voor de volgende zender en draai aan de ring voor het volume. De radio speelt op een Google Cast- of HEOS-speaker naar keuze.

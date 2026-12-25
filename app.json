@@ -1,0 +1,193 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "nl.portalradio",
+  "version": "1.2.0",
+  "compatibility": ">=12.4.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Portal Radio",
+    "nl": "Portal Radio"
+  },
+  "description": {
+    "en": "Radio stations on your Homey Portal",
+    "nl": "Radiozenders op je Homey Portal"
+  },
+  "category": "music",
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Ralph"
+  },
+  "brandColor": "#C2185B",
+  "flow": {
+    "triggers": [
+      {
+        "id": "station_started",
+        "title": {
+          "en": "A station started",
+          "nl": "Een zender is gestart"
+        },
+        "hint": {
+          "en": "Use the URL tag to play the station on a speaker this app does not support.",
+          "nl": "Gebruik de tag URL om de zender af te spelen op een speaker die deze app niet zelf aanstuurt."
+        },
+        "tokens": [
+          {
+            "name": "station",
+            "type": "string",
+            "title": {
+              "en": "Station",
+              "nl": "Zender"
+            },
+            "example": {
+              "en": "Qmusic",
+              "nl": "Qmusic"
+            }
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "title": {
+              "en": "URL",
+              "nl": "URL"
+            },
+            "example": {
+              "en": "https://example.com/radio.mp3",
+              "nl": "https://example.com/radio.mp3"
+            }
+          },
+          {
+            "name": "speaker",
+            "type": "string",
+            "title": {
+              "en": "Speaker",
+              "nl": "Speaker"
+            },
+            "example": {
+              "en": "Kitchen",
+              "nl": "Keuken"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=radio"
+          }
+        ]
+      },
+      {
+        "id": "radio_stopped",
+        "title": {
+          "en": "The radio was stopped",
+          "nl": "De radio is gestopt"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=radio"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "play_station",
+        "title": {
+          "en": "Play a station",
+          "nl": "Speel een zender"
+        },
+        "titleFormatted": {
+          "en": "Play [[station]]",
+          "nl": "Speel [[station]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=radio"
+          },
+          {
+            "name": "station",
+            "type": "autocomplete",
+            "title": {
+              "en": "Station",
+              "nl": "Zender"
+            },
+            "placeholder": {
+              "en": "Qmusic",
+              "nl": "Qmusic"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Radio",
+        "nl": "Radio"
+      },
+      "class": "speaker",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "capabilities": [
+        "speaker_playing",
+        "speaker_prev",
+        "speaker_next",
+        "speaker_track",
+        "speaker_artist",
+        "volume_set"
+      ],
+      "images": {
+        "small": "/drivers/radio/assets/images/small.png",
+        "large": "/drivers/radio/assets/images/large.png",
+        "xlarge": "/drivers/radio/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "setup"
+        }
+      ],
+      "repair": [
+        {
+          "id": "setup"
+        }
+      ],
+      "id": "radio"
+    }
+  ],
+  "discovery": {
+    "googlecast": {
+      "type": "mdns-sd",
+      "mdns-sd": {
+        "name": "googlecast",
+        "protocol": "tcp"
+      },
+      "id": "{{txt.id}}"
+    },
+    "heos": {
+      "type": "mdns-sd",
+      "mdns-sd": {
+        "name": "heos-audio",
+        "protocol": "tcp"
+      },
+      "id": "{{txt.did}}"
+    }
+  }
+}

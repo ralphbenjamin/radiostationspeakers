@@ -1,0 +1,165 @@
+<style>
+  .pr { color: var(--homey-text-color, #222); font-size: 16px; padding-bottom: 90px; }
+  .pr h2 { font-size: 15px; font-weight: 700; margin: 22px 0 4px; }
+  .pr p { font-size: 13px; opacity: .7; margin: 0 0 10px; }
+  .pr select, .pr input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; font: inherit;
+    color: inherit; background: var(--homey-background-color, #fff); border: 1px solid rgba(128,128,128,.45); border-radius: 10px; }
+  .pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
+  .pr-station { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 12px;
+    line-height: 1.25; text-align: center; cursor: pointer; }
+  .pr-station img { display: block; width: 84px; height: 84px; margin: 0 auto 6px; border-radius: 50%; box-sizing: border-box;
+    box-shadow: 0 0 0 1px rgba(128,128,128,.35); }
+  .pr-station[aria-pressed=true] img { box-shadow: 0 0 0 4px #c2185b; }
+  .pr-station[aria-pressed=true] { font-weight: 700; }
+  .pr-order { position: absolute; top: -4px; left: calc(50% + 20px); min-width: 24px; height: 24px; line-height: 24px;
+    border-radius: 12px; background: #c2185b; color: #fff; font-size: 13px; font-weight: 700; }
+  .pr-save { position: fixed; left: 16px; right: 16px; bottom: 16px; height: 50px; border: 0; border-radius: 12px;
+    background: #c2185b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .pr-save:disabled { background: #999; cursor: default; }
+</style>
+
+<div class="pr">
+  <h2><label for="pr-speaker" data-text="setup.speaker"></label></h2>
+  <select id="pr-speaker"></select>
+  <p id="pr-flow" data-text="setup.flowHint" style="margin-top: 8px" hidden></p>
+  <div id="pr-name-group">
+    <h2><label for="pr-name" data-text="setup.name"></label></h2>
+    <input id="pr-name" type="text" maxlength="60">
+  </div>
+  <h2 data-text="setup.stations"></h2>
+  <p data-text="setup.stationsHint"></p>
+  <div class="pr-grid" id="pr-stations"></div>
+  <button class="pr-save" id="pr-save" data-text="setup.save" disabled></button>
+</div>
+
+<script type="application/javascript">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FLOW = { type: 'flow', id: 'flow', name: 'Flow' };
+  var stations = [];
+  var speakers = [];
+  var selected = [];
+  var current = null; // set when an existing radio is changed
+  var chosen = '';
+  var named = false;
+  var saving = false;
+  var key = function (speaker) { return speaker.type + ':' + speaker.id; };
+
+  Homey.setTitle(Homey.__('setup.title'));
+  Homey.setSubtitle(Homey.__('setup.subtitle'));
+  document.querySelectorAll('[data-text]').forEach(function (element) {
+    element.textContent = Homey.__(element.dataset.text);
+  });
+
+  function speaker() {
+    return speakers.concat(FLOW).find(function (item) { return key(item) === chosen; });
+  }
+
+  function update() {
+    $('pr-flow').hidden = chosen !== key(FLOW);
+    $('pr-save').disabled = saving || !speaker() || !selected.length;
+    if (!named) {
+      var only = selected.length === 1 && stations.find(function (item) { return item.id === selected[0]; });
+      var where = speaker() && speaker().type !== 'flow' ? speaker().name.trim() : '';
+      $('pr-name').value = only ? only.name : ('Radio ' + where).trim();
+    }
+  }
+
+  function showSpeakers(found) {
+    speakers = found;
+    if (current && current.speaker.type !== 'flow'
+      && !found.some(function (item) { return key(item) === key(current.speaker); })) {
+      speakers = found.concat(Object.assign({}, current.speaker, { missing: true }));
+    }
+    if (!chosen && speakers.length) chosen = key(speakers[0]);
+    var select = $('pr-speaker');
+    select.textContent = '';
+    if (!speakers.length) {
+      var searching = new Option(Homey.__('setup.searching'), '');
+      searching.disabled = true;
+      select.add(searching);
+    }
+    speakers.forEach(function (item) {
+      select.add(new Option(item.name + (item.missing ? ' (' + Homey.__('setup.missing') + ')' : ''), key(item)));
+    });
+    select.add(new Option(Homey.__('setup.flow'), key(FLOW)));
+    select.value = chosen;
+    update();
+  }
+
+  function showStations() {
+    var grid = $('pr-stations');
+    grid.textContent = '';
+    stations.forEach(function (station) {
+      var order = selected.indexOf(station.id);
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pr-station';
+      button.title = station.genre;
+      button.setAttribute('aria-pressed', String(order >= 0));
+      var logo = document.createElement('img');
+      logo.src = station.logo;
+      logo.alt = '';
+      button.append(logo, station.name);
+      if (order >= 0) {
+        var badge = document.createElement('span');
+        badge.className = 'pr-order';
+        badge.textContent = order + 1;
+        button.append(badge);
+      }
+      button.onclick = function () {
+        if (order >= 0) selected.splice(order, 1);
+        else selected.push(station.id);
+        showStations();
+      };
+      grid.append(button);
+    });
+    update();
+  }
+
+  $('pr-speaker').onchange = function () { chosen = this.value; update(); };
+  $('pr-name').oninput = function () { named = Boolean(this.value.trim()); };
+
+  $('pr-save').onclick = function () {
+    saving = true;
+    update();
+    var target = Object.assign({}, speaker());
+    delete target.missing;
+    var config = { stations: selected, speaker: target };
+    var capabilities = ['speaker_playing', 'speaker_prev', 'speaker_next', 'speaker_track', 'speaker_artist'];
+    var device = {
+      name: $('pr-name').value.trim() || 'Radio',
+      data: { id: Date.now().toString(36) + Math.random().toString(36).slice(2) },
+      store: { stations: selected, speaker: target, index: 0 },
+      capabilities: target.type === 'flow' ? capabilities : capabilities.concat('volume_set'),
+    };
+    // A radio with one station is a shortcut, so it gets the logo of that station as its icon.
+    var only = selected.length === 1 && stations.find(function (item) { return item.id === selected[0]; });
+    if (only && only.icon) device.icon = only.icon;
+    var result = current ? Homey.emit('save', config) : Homey.createDevice(device);
+    result.then(function () { Homey.done(); }).catch(function (error) {
+      saving = false;
+      update();
+      Homey.alert(error.message || String(error), 'error');
+    });
+  };
+
+  Homey.emit('init').then(function (data) {
+    stations = data.stations;
+    current = data.current || null;
+    if (current) {
+      selected = current.stations.slice();
+      chosen = key(current.speaker);
+      $('pr-name-group').hidden = true;
+    }
+    showSpeakers(data.speakers);
+    showStations();
+    // Speakers can answer late, so keep looking while this screen is open.
+    var timer = setInterval(function () {
+      if (!document.body.contains($('pr-speaker'))) return clearInterval(timer);
+      if (saving || document.activeElement === $('pr-speaker')) return;
+      Homey.emit('speakers').then(showSpeakers).catch(function () {});
+    }, 3000);
+  }).catch(function (error) { Homey.alert(error.message || String(error), 'error'); });
+}());
+</script>

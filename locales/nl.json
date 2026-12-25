@@ -1,0 +1,19 @@
+{
+  "error": {
+    "speaker": "De speaker is niet bereikbaar",
+    "station": "Deze zender staat niet in de lijst van deze radio"
+  },
+  "setup": {
+    "title": "Radio instellen",
+    "subtitle": "Kies een speaker en je zenders",
+    "speaker": "Speaker",
+    "searching": "Speakers zoeken…",
+    "flow": "Andere speaker (via een Flow)",
+    "flowHint": "Maak een Flow met de kaart ‘Een zender is gestart’ en geef de tag URL door aan je speaker.",
+    "stations": "Zenders",
+    "stationsHint": "Tik in de volgorde waarin je ze op de Portal wilt doorlopen.",
+    "name": "Naam",
+    "save": "Opslaan",
+    "missing": "niet gevonden"
+  }
+}

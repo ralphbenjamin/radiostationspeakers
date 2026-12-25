@@ -1,0 +1,14 @@
+{
+  "name": { "en": "Radio", "nl": "Radio" },
+  "class": "speaker",
+  "platforms": ["local"],
+  "connectivity": ["lan"],
+  "capabilities": ["speaker_playing", "speaker_prev", "speaker_next", "speaker_track", "speaker_artist", "volume_set"],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [{ "id": "setup" }],
+  "repair": [{ "id": "setup" }]
+}

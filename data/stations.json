@@ -1,0 +1,23 @@
+[
+  {"id":"npo-radio-1","name":"NPO Radio 1","genre":"Nieuws en sport","url":"https://icecast.omroep.nl/radio1-bb-mp3","logoUrl":"https://cdn-radiotime-logos.tunein.com/s17523g.png"},
+  {"id":"npo-radio-2","name":"NPO Radio 2","genre":"Pop","url":"https://icecast.omroep.nl/radio2-bb-mp3","logoUrl":"https://cdn-radiotime-logos.tunein.com/s9483g.png"},
+  {"id":"npo-3fm","name":"NPO 3FM","genre":"Nieuwe muziek","url":"https://icecast.omroep.nl/3fm-bb-mp3","logoUrl":"https://cdn-profiles.tunein.com/s6707/images/logog.png"},
+  {"id":"npo-klassiek","name":"NPO Klassiek","genre":"Klassiek","url":"https://icecast.omroep.nl/radio4-bb-mp3","logoUrl":"https://cdn-profiles.tunein.com/s25548/images/logog.png"},
+  {"id":"npo-radio-5","name":"NPO Radio 5","genre":"Evergreens","url":"https://icecast.omroep.nl/radio5-bb-mp3","logoUrl":"https://cdn-profiles.tunein.com/s25544/images/logog.png"},
+  {"id":"funx","name":"FunX","genre":"Urban","url":"https://icecast.omroep.nl/funx-bb-mp3","logoUrl":"https://cdn-profiles.tunein.com/s48069/images/logog.jpg"},
+  {"id":"qmusic","name":"Qmusic","genre":"Hits","url":"https://stream.qmusic.nl/qmusic/mp3","logoUrl":"https://cdn-profiles.tunein.com/s87683/images/logog.png"},
+  {"id":"joe","name":"Joe","genre":"70s, 80s en 90s","url":"https://stream.joe.nl/joe/mp3","logoUrl":"https://cdn-profiles.tunein.com/s307829/images/logog.png"},
+  {"id":"radio-538","name":"Radio 538","genre":"Hits en dance","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3","logoUrl":"https://cdn-profiles.tunein.com/s6712/images/logog.png"},
+  {"id":"sky-radio","name":"Sky Radio","genre":"Pop","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3","logoUrl":"https://cdn-profiles.tunein.com/s9067/images/logog.jpg"},
+  {"id":"radio-10","name":"Radio 10","genre":"Classics","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3","logoUrl":"https://cdn-profiles.tunein.com/s16793/images/logog.jpg"},
+  {"id":"veronica","name":"Radio Veronica","genre":"Rock en pop","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3","logoUrl":"https://cdn-profiles.tunein.com/s6717/images/logog.jpg"},
+  {"id":"100-nl","name":"100% NL","genre":"Nederlandstalig","url":"https://stream.100p.nl/100pctnl.mp3","logoUrl":"https://cdn-profiles.tunein.com/s76590/images/logog.jpg"},
+  {"id":"slam","name":"SLAM!","genre":"Dance","url":"https://stream.slam.nl/slam","logoUrl":"https://cdn-profiles.tunein.com/s67814/images/logog.png"},
+  {"id":"kink","name":"KINK","genre":"Alternatief","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3","logoUrl":"https://kink.nl/static/apple-touch-icon.png"},
+  {"id":"sublime","name":"Sublime","genre":"Soul, funk en jazz","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3","logoUrl":"https://cdn-profiles.tunein.com/s25777/images/logog.png"},
+  {"id":"arrow","name":"Arrow Classic Rock","genre":"Classic rock","url":"https://stream.player.arrow.nl/arrow","logoUrl":"https://cdn-profiles.tunein.com/s6702/images/logog.jpg"},
+  {"id":"classicnl","name":"Classicnl","genre":"Klassiek","url":"https://stream.classic.nl/classicnl.mp3","logoUrl":"https://cdn-profiles.tunein.com/s2967/images/logog.jpg"},
+  {"id":"bnr","name":"BNR Nieuwsradio","genre":"Nieuws en economie","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/BNR_NIEUWSRADIO.mp3","logoUrl":"https://cdn-profiles.tunein.com/s1993/images/logog.png"},
+  {"id":"gpr-sportradio","name":"GPR Sportradio","genre":"Sport en muziek","url":"https://playerservices.streamtheworld.com/api/livestream-redirect/GRAND_PRIX_RADIO.mp3","logoUrl":"https://cdn-profiles.tunein.com/s153002/images/logog.png"},
+  {"id":"efteling","name":"Efteling Kids Radio","genre":"Kinderen","url":"https://media.hostin.live/audio/efteling.mp3?source=eftelingcom","logoUrl":"https://cdn-radiotime-logos.tunein.com/s95494g.png"}
+]

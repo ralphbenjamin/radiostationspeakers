@@ -1,0 +1,203 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const Module = require('node:module');
+
+// The 'homey' module only exists on a Homey.
+class Device {}
+const load = Module._load;
+Module._load = (name, ...rest) => (name === 'homey' ? { App: class {}, Driver: class {}, Device } : load(name, ...rest));
+const RadioDevice = require('../drivers/radio/device');
+const stations = require('../data/stations.json');
+
+const wait = ms => new Promise(resolve => {
+  setTimeout(resolve, ms);
+});
+const [one, two, three] = stations;
+
+async function createRadio({ type = 'cast' } = {}) {
+  const store = { stations: [one.id, two.id, three.id], speaker: { type, id: 'k', name: 'Keuken' }, index: 0 };
+  const values = { speaker_playing: false };
+  const listeners = {};
+  const events = [];
+  const speaker = {
+    current: { playing: false, volume: 0.3 },
+    played: [],
+    stops: 0,
+    async status() {
+      if (this.offline) throw new Error('offline');
+      return this.current;
+    },
+    async play(station) {
+      if (this.broken) throw new Error('kapot');
+      this.played.push(station.name);
+      this.current = {
+        playing: true, volume: 0.3, url: station.url, title: station.name,
+      };
+    },
+    async stop() {
+      this.stops++;
+      this.current = { playing: false, volume: 0.3 };
+    },
+    async setVolume(volume) {
+      this.current.volume = volume;
+    },
+  };
+  const radio = new RadioDevice();
+  let available = true;
+  let warning = null;
+  const capabilities = new Set(['speaker_playing', ...(type === 'flow' ? [] : ['volume_set'])]);
+  Object.assign(radio, {
+    homey: {
+      app: { stations: new Map(stations.map(item => [item.id, item])), getSpeaker: () => speaker, getLogo: async id => id },
+      setInterval: () => 0, clearInterval() {}, setTimeout, clearTimeout, __: key => key,
+    },
+    driver: {
+      startedCard: { trigger: async (device, tokens) => events.push(tokens.station) },
+      stoppedCard: { trigger: async () => events.push('stop') },
+    },
+    hasCapability: name => capabilities.has(name),
+    addCapability: async name => capabilities.add(name),
+    removeCapability: async name => capabilities.delete(name),
+    registerCapabilityListener: (name, listener) => {
+      listeners[name] = listener;
+    },
+    getStoreValue: key => store[key],
+    setStoreValue: async (key, value) => {
+      store[key] = value;
+    },
+    getCapabilityValue: name => values[name],
+    setCapabilityValue: async (name, value) => {
+      values[name] = value;
+    },
+    setAlbumArtImage: async image => {
+      values.logo = image;
+    },
+    getAvailable: () => available,
+    setAvailable: async () => {
+      available = true;
+    },
+    setUnavailable: async () => {
+      available = false;
+    },
+    setWarning: async message => {
+      warning = message;
+    },
+    unsetWarning: async () => {
+      warning = null;
+    },
+    error() {},
+  });
+  await radio.onInit();
+  return {
+    radio, speaker, values, listeners, store, events, state: () => ({ available, warning }), capabilities,
+  };
+}
+
+test('shows logo, station, speaker and volume', async () => {
+  const { values } = await createRadio();
+  assert.deepEqual(values, {
+    speaker_playing: false, speaker_track: one.name, speaker_artist: 'Keuken', logo: one.id, volume_set: 0.3,
+  });
+});
+
+test('swiping while stopped only selects, and wraps around', async () => {
+  const { listeners, values, speaker } = await createRadio();
+  await listeners.speaker_prev();
+  assert.equal(values.logo, three.id);
+  await listeners.speaker_next();
+  assert.equal(values.logo, one.id);
+  assert.deepEqual(speaker.played, []);
+});
+
+test('fast swiping while playing starts only the last station', async () => {
+  const {
+    listeners, values, speaker, radio, events,
+  } = await createRadio();
+  await listeners.speaker_playing(true);
+  await listeners.speaker_next();
+  await listeners.speaker_next();
+  await radio.poll();
+  assert.equal(values.logo, three.id, 'the poller does not jump back during a swipe');
+  await wait(800);
+  assert.deepEqual(speaker.played, [one.name, three.name]);
+  assert.deepEqual(events, [one.name, three.name]);
+});
+
+test('stop right after a swipe stays stopped', async () => {
+  const { listeners, values, speaker } = await createRadio();
+  await listeners.speaker_playing(true);
+  await listeners.speaker_next();
+  await listeners.speaker_playing(false);
+  await wait(800);
+  assert.equal(values.speaker_playing, false);
+  assert.deepEqual(speaker.played, [one.name]);
+});
+
+test('other music on the speaker turns the radio off and is not stopped', async () => {
+  const {
+    listeners, values, speaker, radio,
+  } = await createRadio();
+  await listeners.speaker_playing(true);
+  speaker.current = { playing: true, volume: 0.6, url: 'spotify', title: 'x' };
+  await listeners.speaker_playing(false);
+  assert.equal(speaker.stops, 0);
+  await wait(0);
+  await radio.poll();
+  assert.equal(values.speaker_playing, false);
+  assert.equal(values.volume_set, 0.6);
+});
+
+test('a station started by another radio on the same speaker is followed', async () => {
+  const { radio, speaker, values } = await createRadio();
+  await speaker.play(two);
+  await radio.poll();
+  assert.equal(values.logo, two.id);
+  assert.equal(values.speaker_playing, true);
+});
+
+test('errors are shown and a speaker can come back', async () => {
+  const {
+    radio, speaker, listeners, values, state,
+  } = await createRadio();
+  speaker.broken = true;
+  await assert.rejects(listeners.speaker_playing(true), /kapot/);
+  assert.equal(values.speaker_playing, false);
+  await wait(0);
+  assert.equal(state().warning, 'kapot');
+  speaker.broken = false;
+  await listeners.speaker_playing(true);
+  await wait(0);
+  assert.equal(state().warning, null);
+  speaker.offline = true;
+  await radio.poll();
+  await radio.poll();
+  assert.equal(state().available, true);
+  await radio.poll();
+  assert.equal(state().available, false);
+  speaker.offline = false;
+  await radio.poll();
+  assert.equal(state().available, true);
+});
+
+test('flow speaker: triggers with the station, no volume', async () => {
+  const {
+    radio, listeners, values, events, capabilities,
+  } = await createRadio({ type: 'flow' });
+  await listeners.speaker_playing(true);
+  await radio.poll();
+  assert.equal(values.speaker_playing, true);
+  await listeners.speaker_playing(false);
+  assert.deepEqual(events, [one.name, 'stop']);
+  await radio.configure({ stations: [two.id], speaker: { type: 'cast', id: 'k', name: 'Keuken' } });
+  assert.ok(capabilities.has('volume_set'));
+  assert.equal(values.logo, two.id);
+});
+
+test('play a station by id', async () => {
+  const { radio, speaker } = await createRadio();
+  await radio.playStation(two.id);
+  assert.deepEqual(speaker.played, [two.name]);
+  await assert.rejects(radio.playStation('nope'), /error.station/);
+});

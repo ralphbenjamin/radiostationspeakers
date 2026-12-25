@@ -1,0 +1,31 @@
+{
+  "triggers": [
+    {
+      "id": "station_started",
+      "title": { "en": "A station started", "nl": "Een zender is gestart" },
+      "hint": {
+        "en": "Use the URL tag to play the station on a speaker this app does not support.",
+        "nl": "Gebruik de tag URL om de zender af te spelen op een speaker die deze app niet zelf aanstuurt."
+      },
+      "tokens": [
+        { "name": "station", "type": "string", "title": { "en": "Station", "nl": "Zender" }, "example": { "en": "Qmusic", "nl": "Qmusic" } },
+        { "name": "url", "type": "string", "title": { "en": "URL", "nl": "URL" }, "example": { "en": "https://example.com/radio.mp3", "nl": "https://example.com/radio.mp3" } },
+        { "name": "speaker", "type": "string", "title": { "en": "Speaker", "nl": "Speaker" }, "example": { "en": "Kitchen", "nl": "Keuken" } }
+      ]
+    },
+    {
+      "id": "radio_stopped",
+      "title": { "en": "The radio was stopped", "nl": "De radio is gestopt" }
+    }
+  ],
+  "actions": [
+    {
+      "id": "play_station",
+      "title": { "en": "Play a station", "nl": "Speel een zender" },
+      "titleFormatted": { "en": "Play [[station]]", "nl": "Speel [[station]]" },
+      "args": [
+        { "name": "station", "type": "autocomplete", "title": { "en": "Station", "nl": "Zender" }, "placeholder": { "en": "Qmusic", "nl": "Qmusic" } }
+      ]
+    }
+  ]
+}

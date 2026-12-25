@@ -1,0 +1,8 @@
+{
+  "name": "nl.portalradio",
+  "version": "1.2.0",
+  "private": true,
+  "main": "app.js",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" }
+}
