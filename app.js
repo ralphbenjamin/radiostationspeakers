@@ -5,6 +5,7 @@ const path = require('path');
 const Homey = require('homey');
 const { CastSpeaker } = require('./lib/cast');
 const { HeosSpeaker } = require('./lib/heos');
+const { NowPlaying } = require('./lib/nowplaying');
 const stations = require('./data/stations.json');
 
 const TYPES = {
@@ -18,6 +19,7 @@ class RadioApp extends Homey.App {
     this.stations = new Map(stations.map(station => [station.id, station]));
     this.speakers = new Map();
     this.images = new Map();
+    this.nowPlaying = new NowPlaying();
     // Start searching now, so the speakers are known when the user adds a radio.
     this.listSpeakers();
   }

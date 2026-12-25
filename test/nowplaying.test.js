@@ -1,0 +1,91 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  NowPlaying, parseTriton, parseNpo, parseDpg, parseIcy, pickCover,
+} = require('../lib/nowplaying');
+
+const NOW = Date.parse('2026-12-25T11:55:00+01:00');
+const cue = (values) => Object.entries(values).map(([key, value]) => `<property name="${key}"><![CDATA[${value}]]></property>`).join('');
+
+test('triton: current song, ended song, no artist', () => {
+  const song = {
+    cue_title: "Breakfast At Tiffany's", track_artist_name: 'Deep Blue Something', cue_time_start: `${NOW - 60000} `, cue_time_duration: 200000,
+  };
+  assert.deepEqual(parseTriton(cue(song), NOW), {
+    title: "Breakfast At Tiffany's", artist: 'Deep Blue Something', start: NOW - 60000, end: NOW + 140000,
+  });
+  assert.equal(parseTriton(cue(song), NOW + 300000), null);
+  assert.equal(parseTriton(cue({ ...song, track_artist_name: '' }), NOW), null);
+  assert.equal(parseTriton('<nowplaying-info-list></nowplaying-info-list>', NOW), null);
+});
+
+test('npo: Dutch local time, chart position removed', () => {
+  const tracks = [
+    { artist: 'Later', title: 'Later', startdatetime: '2026-12-25T11:56:00', enddatetime: '2026-12-25T11:59:00' },
+    { artist: 'Tom Petty', title: "#1839: Mary Jane's last dance", startdatetime: '2026-12-25T11:52:04', enddatetime: '2026-12-25T11:56:00', image_url_400x400: 'https://x/a.png' },
+  ];
+  assert.deepEqual(parseNpo(tracks, NOW), { title: "Mary Jane's last dance", artist: 'Tom Petty', cover: 'https://x/a.png', start: NOW - 176000, end: NOW + 60000 });
+  assert.equal(parseNpo(tracks, NOW + 3600000), null);
+  assert.equal(parseNpo([], NOW), null);
+});
+
+test('dpg: current and ended song', () => {
+  const tracks = [{
+    title: '2000 Miles', artist: { name: 'PRETENDERS' }, duration: 202, played_at: '2026-12-25T11:53:00+01:00', thumbnail: '/b/a.jpg',
+  }];
+  assert.deepEqual(parseDpg(tracks, NOW), {
+    title: '2000 Miles', artist: 'PRETENDERS', cover: 'https://cdn-radio.dpgmedia.net/site/w480/b/a.jpg', start: NOW - 120000, end: NOW + 82000,
+  });
+  assert.equal(parseDpg(tracks, NOW + 300000), null);
+});
+
+test('icy: song, apostrophe, advertisement', () => {
+  assert.deepEqual(parseIcy("StreamTitle='Camille - Rock 'n Roll';StreamUrl='';"), { artist: 'Camille', title: "Rock 'n Roll" });
+  assert.equal(parseIcy("StreamTitle='';adw_ad='true';"), null);
+  assert.equal(parseIcy("StreamTitle='Efteling Kids Radio';"), null);
+});
+
+test('cover: only when title and artist match', () => {
+  const results = [
+    { artistName: 'Karaoke Band', trackName: 'Merry Christmas', artworkUrl100: 'https://x/1/100x100bb.jpg' },
+    { artistName: 'Ed Sheeran & Elton John', trackName: 'Merry Christmas', artworkUrl100: 'https://x/2/100x100bb.jpg' },
+  ];
+  assert.equal(pickCover(results, { artist: 'Ed Sheeran ft. Elton John', title: 'Merry Christmas (Radio Edit)' }), 'https://x/2/600x600bb.jpg');
+  assert.equal(pickCover(results, { artist: 'Wham!', title: 'Merry Christmas' }), null);
+  assert.equal(pickCover([], { artist: 'A', title: 'B' }), null);
+});
+
+test('shared cache, and a failing cover search keeps the song', async () => {
+  let requests = 0;
+  const nowPlaying = new NowPlaying({
+    find: { fake: async () => {
+      requests++;
+      return { title: 'T', artist: 'A' };
+    } },
+    search: async () => {
+      throw new Error('offline');
+    },
+  });
+  const station = { id: 's', nowPlaying: { type: 'fake' } };
+  const [first] = await Promise.all([nowPlaying.get(station), nowPlaying.get(station)]);
+  assert.deepEqual(first, { title: 'T', artist: 'A', cover: null });
+  assert.equal(requests, 1);
+  assert.equal(await nowPlaying.get({ id: 'bnr' }), null);
+});
+
+test('an outdated answer does not replace a song that is still on', async () => {
+  const now = Date.now();
+  const song = (title, start, end) => ({ title, artist: 'A', cover: 'c', start: now + start, end: now + end });
+  const answers = [song('new', -10, 60), null, song('old', -200, -5), song('next', 1, 100), null];
+  const nowPlaying = new NowPlaying({ cacheMs: 0, find: { fake: async () => answers.shift() } });
+  const station = { id: 's', nowPlaying: { type: 'fake' } };
+  const titles = [];
+  for (let i = 0; i < 4; i++) titles.push((await nowPlaying.get(station)).title);
+  assert.deepEqual(titles, ['new', 'new', 'new', 'next']);
+  await new Promise(resolve => {
+    setTimeout(resolve, 120);
+  });
+  assert.equal(await nowPlaying.get(station), null, 'the song is over');
+});

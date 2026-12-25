@@ -18,12 +18,14 @@ class RadioDevice extends Homey.Device {
       });
     }
     await this.setup();
-    this.poller = this.homey.setInterval(() => this.poll(), POLL_MS);
+    this.poller = this.homey.setInterval(() => this.refresh(), POLL_MS);
   }
 
   async onUninit() {
     this.homey.clearInterval(this.poller);
     this.homey.clearTimeout(this.swipe);
+    this.removed = true;
+    if (this.cover) await this.cover.unregister().catch(this.error);
   }
 
   async setup() {
@@ -64,11 +66,63 @@ class RadioDevice extends Homey.Device {
     return stations[this.getStoreValue('index') || 0] || stations[0];
   }
 
-  async show() {
+  // Shows the station itself: its name and logo.
+  show() {
+    return this.display(this.station(), null);
+  }
+
+  // Changes the screen one update at a time, so a late song never overwrites a newer station.
+  display(station, song) {
+    const run = async () => {
+      if (song && !this.canShowSong(station)) return;
+      const image = song && song.cover ? await this.createCover(song.cover) : await this.homey.app.getLogo(station.id);
+      await this.setCapabilityValue('speaker_track', song ? song.title : station.name);
+      await this.setCapabilityValue('speaker_artist', song
+        ? `${song.artist} · ${station.name}`
+        : this.getConfig().speaker.name);
+      await this.setAlbumArtImage(image);
+      this.song = this.songKey(station, song);
+      const previous = this.cover;
+      this.cover = song && song.cover ? image : null;
+      if (previous) await previous.unregister().catch(this.error);
+    };
+    const result = (this.screen || Promise.resolve()).then(run);
+    this.screen = result.catch(() => {});
+    return result;
+  }
+
+  songKey(station, song) {
+    return song ? [station.id, song.artist, song.title, song.cover].join('|') : null;
+  }
+
+  // The user can change the station or stop the radio while a song is being looked up.
+  canShowSong(station) {
+    return !this.removed && !this.commands && !this.swiping && station === this.station()
+      && this.getCapabilityValue('speaker_playing');
+  }
+
+  // A new image for every song: the Homey app can keep showing an old cover when one image is reused.
+  async createCover(url) {
+    const image = await this.homey.images.createImage();
+    image.setUrl(url);
+    return image;
+  }
+
+  // Shows the current song while the radio plays, and the station when there is no song.
+  async updateSong() {
     const station = this.station();
-    await this.setCapabilityValue('speaker_track', station.name);
-    await this.setCapabilityValue('speaker_artist', this.getConfig().speaker.name);
-    await this.setAlbumArtImage(await this.homey.app.getLogo(station.id));
+    let song = null;
+    if (this.getCapabilityValue('speaker_playing')) {
+      try {
+        song = await this.homey.app.nowPlaying.get(station);
+      } catch (error) {
+        this.error(error);
+        return; // keep what is shown, and try again at the next poll
+      }
+    }
+    if (this.songKey(station, song) === (this.song || null)) return;
+    if (!song) await this.show();
+    else if (this.canShowSong(station)) await this.display(station, song);
   }
 
   async step(direction) {
@@ -114,6 +168,7 @@ class RadioDevice extends Homey.Device {
       if (this.speaker && this.isMine(await this.speaker.status())) await this.speaker.stop();
       await this.setCapabilityValue('speaker_playing', false);
     });
+    await this.show();
     this.driver.stoppedCard.trigger(this).catch(this.error);
   }
 
@@ -143,6 +198,19 @@ class RadioDevice extends Homey.Device {
 
   isMine(status) {
     return Boolean(this.playingStation(status));
+  }
+
+  async refresh() {
+    if (this.refreshing) return;
+    this.refreshing = true;
+    try {
+      await this.poll();
+      await this.updateSong();
+    } catch (error) {
+      this.error(error);
+    } finally {
+      this.refreshing = false;
+    }
   }
 
   async poll() {

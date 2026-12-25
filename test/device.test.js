@@ -21,6 +21,7 @@ async function createRadio({ type = 'cast' } = {}) {
   const values = { speaker_playing: false };
   const listeners = {};
   const events = [];
+  const songs = {};
   const speaker = {
     current: { playing: false, volume: 0.3 },
     played: [],
@@ -50,7 +51,20 @@ async function createRadio({ type = 'cast' } = {}) {
   const capabilities = new Set(['speaker_playing', ...(type === 'flow' ? [] : ['volume_set'])]);
   Object.assign(radio, {
     homey: {
-      app: { stations: new Map(stations.map(item => [item.id, item])), getSpeaker: () => speaker, getLogo: async id => id },
+      app: { stations: new Map(stations.map(item => [item.id, item])), getSpeaker: () => speaker, getLogo: async id => id, nowPlaying: { get: async station => songs[station.id] || null } },
+      images: {
+        createImage: async () => {
+          const image = {
+            setUrl: url => {
+              image.url = url;
+            },
+            unregister: async () => {
+              image.removed = true;
+            },
+          };
+          return image;
+        },
+      },
       setInterval: () => 0, clearInterval() {}, setTimeout, clearTimeout, __: key => key,
     },
     driver: {
@@ -91,7 +105,7 @@ async function createRadio({ type = 'cast' } = {}) {
   });
   await radio.onInit();
   return {
-    radio, speaker, values, listeners, store, events, state: () => ({ available, warning }), capabilities,
+    radio, speaker, values, listeners, store, songs, events, state: () => ({ available, warning }), capabilities,
   };
 }
 
@@ -200,4 +214,57 @@ test('play a station by id', async () => {
   await radio.playStation(two.id);
   assert.deepEqual(speaker.played, [two.name]);
   await assert.rejects(radio.playStation('nope'), /error.station/);
+});
+
+test('shows the song with its cover while playing, and the station when it ends or stops', async () => {
+  const {
+    radio, listeners, values, songs,
+  } = await createRadio();
+  songs[one.id] = { title: 'Mistletoe', artist: 'Justin Bieber', cover: 'https://x/1.jpg' };
+  await radio.refresh();
+  assert.equal(values.speaker_track, one.name, 'no song while stopped');
+  await listeners.speaker_playing(true);
+  await wait(0);
+  await radio.refresh();
+  const first = values.logo;
+  assert.equal(values.speaker_track, 'Mistletoe');
+  assert.equal(values.speaker_artist, `Justin Bieber · ${one.name}`);
+  assert.equal(first.url, 'https://x/1.jpg');
+  await radio.refresh();
+  assert.equal(values.logo, first, 'the same song keeps its image');
+
+  songs[one.id] = { title: 'Onbekend', artist: 'Iemand', cover: null };
+  await radio.refresh();
+  assert.equal(values.speaker_track, 'Onbekend');
+  assert.equal(values.logo, one.id, 'the logo is shown without a cover');
+  assert.ok(first.removed, 'the old cover is cleaned up');
+
+  delete songs[one.id];
+  await radio.refresh();
+  assert.equal(values.speaker_track, one.name);
+
+  songs[one.id] = { title: 'A', artist: 'B', cover: 'https://x/2.jpg' };
+  await radio.refresh();
+  await listeners.speaker_playing(false);
+  assert.equal(values.speaker_track, one.name);
+  assert.equal(values.speaker_artist, 'Keuken');
+  assert.equal(values.logo, one.id);
+});
+
+test('a late song does not overwrite the next station', async () => {
+  const { radio, listeners, values } = await createRadio();
+  await listeners.speaker_playing(true);
+  await wait(0);
+  let answer;
+  radio.homey.app.nowPlaying.get = () => new Promise(resolve => {
+    answer = resolve;
+  });
+  const refresh = radio.refresh();
+  await wait(5);
+  await listeners.speaker_next();
+  answer({ title: 'Te laat', artist: 'X', cover: 'https://x/3.jpg' });
+  await refresh;
+  assert.equal(values.speaker_track, two.name);
+  assert.equal(values.logo, two.id);
+  await listeners.speaker_playing(false);
 });
