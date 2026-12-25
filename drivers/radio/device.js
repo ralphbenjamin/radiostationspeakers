@@ -1,6 +1,7 @@
 'use strict';
 
 const Homey = require('homey');
+const { loadCover } = require('../../lib/nowplaying');
 
 const POLL_MS = 10000;
 const MAX_FAILURES = 3; // a short Wi-Fi hiccup is not worth a warning
@@ -25,7 +26,7 @@ class RadioDevice extends Homey.Device {
     this.homey.clearInterval(this.poller);
     this.homey.clearTimeout(this.swipe);
     this.removed = true;
-    if (this.cover) await this.cover.unregister().catch(this.error);
+    if (this.image) await this.image.unregister().catch(this.error);
   }
 
   async setup() {
@@ -75,16 +76,15 @@ class RadioDevice extends Homey.Device {
   display(station, song) {
     const run = async () => {
       if (song && !this.canShowSong(station)) return;
-      const image = song && song.cover ? await this.createCover(song.cover) : await this.homey.app.getLogo(station.id);
+      const picture = (song && song.cover && await this.loadCover(song.cover))
+        || await this.homey.app.getLogo(station.id);
+      if (song && !this.canShowSong(station)) return; // loading takes a moment
       await this.setCapabilityValue('speaker_track', song ? song.title : station.name);
       await this.setCapabilityValue('speaker_artist', song
         ? `${song.artist} · ${station.name}`
         : this.getConfig().speaker.name);
-      await this.setAlbumArtImage(image);
+      await this.setPicture(picture);
       this.song = this.songKey(station, song);
-      const previous = this.cover;
-      this.cover = song && song.cover ? image : null;
-      if (previous) await previous.unregister().catch(this.error);
     };
     const result = (this.screen || Promise.resolve()).then(run);
     this.screen = result.catch(() => {});
@@ -101,11 +101,22 @@ class RadioDevice extends Homey.Device {
       && this.getCapabilityValue('speaker_playing');
   }
 
-  // A new image for every song: the Homey app can keep showing an old cover when one image is reused.
-  async createCover(url) {
-    const image = await this.homey.images.createImage();
-    image.setUrl(url);
-    return image;
+  loadCover(url) {
+    return loadCover(url);
+  }
+
+  // Always the same image with new contents: a Portal that is showing this radio loses its cover
+  // when the device gets another image.
+  async setPicture(picture) {
+    if (this.picture && this.picture.equals(picture)) return;
+    this.picture = picture;
+    if (this.image) {
+      await this.image.update();
+    } else {
+      this.image = await this.homey.images.createImage();
+      this.image.setStream(stream => stream.end(this.picture));
+      await this.setAlbumArtImage(this.image);
+    }
   }
 
   // Shows the current song while the radio plays, and the station when there is no song.

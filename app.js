@@ -1,6 +1,6 @@
 'use strict';
 
-const fs = require('fs');
+const fs = require('fs/promises');
 const path = require('path');
 const Homey = require('homey');
 const { CastSpeaker } = require('./lib/cast');
@@ -18,7 +18,6 @@ class RadioApp extends Homey.App {
   async onInit() {
     this.stations = new Map(stations.map(station => [station.id, station]));
     this.speakers = new Map();
-    this.images = new Map();
     this.nowPlaying = new NowPlaying();
     // Start searching now, so the speakers are known when the user adds a radio.
     this.listSpeakers();
@@ -57,17 +56,8 @@ class RadioApp extends Homey.App {
     return this.speakers.get(key);
   }
 
-  // One image per station: the Homey app can keep showing an old cover when one image is reused.
   getLogo(id) {
-    if (!this.images.has(id)) {
-      const creating = this.homey.images.createImage().then(image => {
-        image.setStream(stream => fs.createReadStream(path.join(__dirname, 'assets/stations', `${id}.png`)).pipe(stream));
-        return image;
-      });
-      creating.catch(() => this.images.delete(id));
-      this.images.set(id, creating);
-    }
-    return this.images.get(id);
+    return fs.readFile(path.join(__dirname, 'assets/stations', `${id}.png`));
   }
 
 }
