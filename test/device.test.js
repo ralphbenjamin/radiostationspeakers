@@ -35,6 +35,7 @@ async function createRadio({ type = 'cast' } = {}) {
     async play(station) {
       if (this.broken) throw new Error('kapot');
       this.played.push(station.name);
+      this.art = station.logoUrl;
       this.current = {
         playing: true, volume: 0.3, url: station.url, title: station.name,
       };
@@ -63,6 +64,7 @@ async function createRadio({ type = 'cast' } = {}) {
             },
           });
           return {
+            cloudUrl: 'https://cloud/image',
             setStream: callback => {
               source = callback;
             },
@@ -224,6 +226,7 @@ test('play a station by id', async () => {
   const { radio, speaker } = await createRadio();
   await radio.playStation(two.id);
   assert.deepEqual(speaker.played, [two.name]);
+  assert.equal(speaker.art, 'https://cloud/image', 'the speaker shows the cover of the radio');
   await assert.rejects(radio.playStation('nope'), /error.station/);
 });
 

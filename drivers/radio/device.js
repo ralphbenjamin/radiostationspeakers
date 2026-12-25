@@ -164,7 +164,10 @@ class RadioDevice extends Homey.Device {
     this.cancelSwipe();
     const station = this.station();
     await this.command(async () => {
-      if (this.speaker) await this.speaker.play(station);
+      // The speaker gets the address of our own image, which always holds the current cover.
+      // That way the speaker's own device in Homey shows the same cover as this radio.
+      const logoUrl = (this.image && this.image.cloudUrl) || station.logoUrl;
+      if (this.speaker) await this.speaker.play({ ...station, logoUrl });
       await this.setCapabilityValue('speaker_playing', true);
     });
     this.driver.startedCard.trigger(this, {

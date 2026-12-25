@@ -25,6 +25,8 @@ In stand-by negeert een Marantz-receiver het volume. Hij start dan op het volume
 
 `lib/nowplaying.js` vraagt tijdens het afspelen het huidige nummer op bij de zender (NPO, Qmusic, Joe) of zijn streamingdienst (Triton). Geeft die geen hoes, dan zoekt de app hem op artiest en titel in de iTunes Search API van Apple. Zonder nummer of hoes blijft het zenderlogo staan.
 
+De speaker krijgt bij het starten het adres van het plaatje van de radio mee. Daardoor toont ook het eigen apparaat van de speaker in Homey (bijvoorbeeld van de Chromecast-app) steeds de huidige hoes. Na een herstart van de app klopt dat adres pas weer als de radio opnieuw wordt gestart.
+
 BNR, GPR Sportradio, Arrow Classic Rock en Classicnl hebben geen bron en tonen altijd het logo.
 
 ## Installeren
