@@ -102,7 +102,7 @@ test('cast: play, volume, stop', async () => {
   await speaker.play(STATION);
   await speaker.setVolume(0.5);
   assert.deepEqual(await speaker.status(), {
-    volume: 0.5, playing: true, url: STATION.url, title: STATION.name,
+    volume: 0.5, playing: true, url: STATION.url, title: STATION.name, image: STATION.logoUrl,
   });
   assert.equal(state.media.streamType, 'LIVE');
   assert.equal(state.sockets.size, 1, 'one connection is reused');

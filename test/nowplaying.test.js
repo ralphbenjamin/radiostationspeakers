@@ -55,6 +55,8 @@ test('cover: only when title and artist match', () => {
   assert.equal(pickCover(results, { artist: 'Ed Sheeran ft. Elton John', title: 'Merry Christmas (Radio Edit)' }), 'https://x/2/600x600bb.jpg');
   assert.equal(pickCover(results, { artist: 'Wham!', title: 'Merry Christmas' }), null);
   assert.equal(pickCover([], { artist: 'A', title: 'B' }), null);
+  const celine = [{ artistName: 'Céline Dion', trackName: 'I Met an Angel (On Christmas Day)', artworkUrl100: 'https://x/3/100x100bb.jpg' }];
+  assert.equal(pickCover(celine, { artist: 'Celine Dion', title: 'I Met An Angel (On Christmas Day)' }), 'https://x/3/600x600bb.jpg');
 });
 
 test('shared cache, and a failing cover search keeps the song', async () => {
@@ -88,4 +90,25 @@ test('an outdated answer does not replace a song that is still on', async () => 
     setTimeout(resolve, 120);
   });
   assert.equal(await nowPlaying.get(station), null, 'the song is over');
+});
+
+test('looks more often around the end of a song', async () => {
+  const now = Date.now();
+  let requests = 0;
+  const nowPlaying = new NowPlaying({
+    cacheMs: 60000,
+    find: { fake: async (source) => {
+      requests++;
+      return { title: 'T', artist: 'A', cover: 'c', start: now - 1000, end: now + source.left };
+    } },
+  });
+  const far = { id: 'far', nowPlaying: { type: 'fake', left: 120000 } };
+  const near = { id: 'near', nowPlaying: { type: 'fake', left: 1000 } };
+  await nowPlaying.get(far);
+  await nowPlaying.get(near);
+  assert.equal(nowPlaying.isChanging(far), false);
+  assert.equal(nowPlaying.isChanging(near), true);
+  assert.equal(nowPlaying.isChanging({ id: 'unknown' }), false);
+  await nowPlaying.get(far);
+  assert.equal(requests, 2, 'a song that is far from its end is cached');
 });

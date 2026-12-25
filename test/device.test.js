@@ -16,7 +16,7 @@ const wait = ms => new Promise(resolve => {
 });
 const [one, two, three] = stations;
 
-async function createRadio({ type = 'cast' } = {}) {
+async function createRadio({ type = 'cast', current = { playing: false, volume: 0.3 } } = {}) {
   const store = { stations: [one.id, two.id, three.id], speaker: { type, id: 'k', name: 'Keuken' }, index: 0 };
   const values = { speaker_playing: false };
   const listeners = {};
@@ -25,7 +25,7 @@ async function createRadio({ type = 'cast' } = {}) {
   const imageUpdates = [];
   const assignedImages = [];
   const speaker = {
-    current: { playing: false, volume: 0.3 },
+    current,
     played: [],
     stops: 0,
     async status() {
@@ -37,7 +37,7 @@ async function createRadio({ type = 'cast' } = {}) {
       this.played.push(station.name);
       this.art = station.logoUrl;
       this.current = {
-        playing: true, volume: 0.3, url: station.url, title: station.name,
+        playing: true, volume: 0.3, url: station.url, title: station.name, image: station.logoUrl,
       };
     },
     async stop() {
@@ -286,4 +286,18 @@ test('a late song does not overwrite the next station', async () => {
   assert.equal(values.speaker_track, two.name);
   assert.equal(values.logo, two.id);
   await listeners.speaker_playing(false);
+});
+
+test('after a restart of the app a playing speaker gets the new image address, once', async () => {
+  const current = {
+    playing: true, volume: 0.3, url: two.url, title: two.name, image: 'https://cloud/old-image',
+  };
+  const { radio, speaker, values } = await createRadio({ current });
+  await wait(0);
+  assert.deepEqual(speaker.played, [two.name]);
+  assert.equal(speaker.art, 'https://cloud/image');
+  assert.equal(values.logo, two.id);
+  speaker.current.image = 'https://cloud/other-radio';
+  await radio.poll();
+  assert.equal(speaker.played.length, 1, 'only checked at startup');
 });

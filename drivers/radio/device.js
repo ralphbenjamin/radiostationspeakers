@@ -5,6 +5,7 @@ const { loadCover } = require('../../lib/nowplaying');
 
 const POLL_MS = 10000;
 const MAX_FAILURES = 3; // a short Wi-Fi hiccup is not worth a warning
+const SONG_CHANGE_MS = 2500; // how often to look for the next song around the end of a song
 const SWIPE_MS = 700; // wait until the user stops swiping before changing the stream
 
 class RadioDevice extends Homey.Device {
@@ -20,10 +21,12 @@ class RadioDevice extends Homey.Device {
     }
     await this.setup();
     this.poller = this.homey.setInterval(() => this.refresh(), POLL_MS);
+    this.songPoller = this.homey.setInterval(() => this.refreshSong(), SONG_CHANGE_MS);
   }
 
   async onUninit() {
     this.homey.clearInterval(this.poller);
+    this.homey.clearInterval(this.songPoller);
     this.homey.clearTimeout(this.swipe);
     this.removed = true;
     if (this.image) await this.image.unregister().catch(this.error);
@@ -214,6 +217,20 @@ class RadioDevice extends Homey.Device {
     return Boolean(this.playingStation(status));
   }
 
+  // Looks for the next song more often when the current one is about to end.
+  async refreshSong() {
+    if (this.refreshing || !this.getCapabilityValue('speaker_playing')) return;
+    if (!this.homey.app.nowPlaying.isChanging(this.station())) return;
+    this.refreshing = true;
+    try {
+      await this.updateSong();
+    } catch (error) {
+      this.error(error);
+    } finally {
+      this.refreshing = false;
+    }
+  }
+
   async refresh() {
     if (this.refreshing) return;
     this.refreshing = true;
@@ -234,6 +251,18 @@ class RadioDevice extends Homey.Device {
       this.failures = 0;
       if (this.commands || this.swiping) return;
       const station = this.playingStation(status);
+      // After a restart of this app our image has a new address. A speaker that is still playing
+      // has the old one, so start the stream once more to give it the new address.
+      if (!this.imageChecked) {
+        this.imageChecked = true;
+        const address = this.image && this.image.cloudUrl;
+        if (station && status.image && address && status.image !== address) {
+          await this.setStoreValue('index', this.getStations().indexOf(station));
+          await this.show();
+          this.play().catch(this.error);
+          return;
+        }
+      }
       if (station && station !== this.station()) {
         await this.setStoreValue('index', this.getStations().indexOf(station));
         await this.show();
