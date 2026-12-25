@@ -47,6 +47,8 @@ npx homey@4.4.0 app validate --level publish
 2. Voeg het logo toe als `assets/stations/<id>.png` (500x500) en `assets/thumbs/<id>.jpg` (160x160). Houd ruimte langs de rand, want het scherm is rond.
 3. Voeg het icoon toe als `drivers/radio/assets/stations/<id>.svg`: één kleur, 960x960 en gecentreerd.
 
-## Logo's
+## Licentie
 
-De namen en logo's zijn van de zenders zelf. Zoek uit of je ze mag gebruiken voordat je de app of deze repository openbaar maakt.
+De code valt onder de [MIT-licentie](LICENSE).
+
+De namen en logo's van de zenders vallen daar niet onder. Dat zijn de bestanden in `assets/stations`, `assets/thumbs` en `drivers/radio/assets/stations`. Ze blijven van de zenders zelf en staan er alleen in om de zenders herkenbaar te maken. Deze app is niet van de zenders en is niet door hen goedgekeurd.
