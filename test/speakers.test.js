@@ -19,7 +19,7 @@ const listen = server => new Promise(resolve => {
 let dir;
 let certificate;
 before(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portalradio-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'radiostationspeakers-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=cast',
     '-keyout', path.join(dir, 'key.pem'), '-out', path.join(dir, 'cert.pem')], { stdio: 'ignore' });
   certificate = { key: fs.readFileSync(path.join(dir, 'key.pem')), cert: fs.readFileSync(path.join(dir, 'cert.pem')) };

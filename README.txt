@@ -1,1 +1,1 @@
-Radio stations on your Homey Portal, with the station logo on screen. Swipe for the next station and turn the ring for the volume. The radio plays on a Google Cast or HEOS speaker of your choice.
+Every radio station becomes a speaker in Homey, with the station logo and the cover of the song that is playing. On a Homey Portal you swipe to the next station and turn the ring for the volume. The radio plays on a Google Cast or HEOS speaker of your choice, and a Flow card lets you use any other speaker.

@@ -1,4 +1,4 @@
-# Portal Radio
+# Radio Station Speakers
 
 Homey-app die radiozenders op de Homey Portal zet, met het logo van de zender op het scherm.
 
@@ -40,7 +40,7 @@ npx homey@4.4.0 login
 npx homey@4.4.0 app install
 ```
 
-Voeg daarna in de Homey-app een apparaat toe: Portal Radio > Radio. Zenders of speaker wijzigen kan later via Repareren.
+Voeg daarna in de Homey-app een apparaat toe: Radio Station Speakers > Radio. Zenders of speaker wijzigen kan later via Repareren.
 
 ## Ontwikkelen
 

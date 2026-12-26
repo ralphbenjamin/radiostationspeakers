@@ -1,14 +1,14 @@
 {
-  "id": "nl.portalradio",
+  "id": "nl.radiostationspeakers",
   "version": "1.3.6",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
   "platforms": ["local"],
-  "name": { "en": "Portal Radio", "nl": "Portal Radio" },
+  "name": { "en": "Radio Station Speakers", "nl": "Radio Station Speakers" },
   "description": {
-    "en": "Radio stations on your Homey Portal",
-    "nl": "Radiozenders op je Homey Portal"
+    "en": "Dutch radio with station logos and album covers",
+    "nl": "Nederlandse radio met zenderlogo en albumhoes"
   },
   "category": "music",
   "permissions": [],

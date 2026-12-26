@@ -1,1 +1,1 @@
-Radiozenders op je Homey Portal, met het logo van de zender op het scherm. Veeg voor de volgende zender en draai aan de ring voor het volume. De radio speelt op een Google Cast- of HEOS-speaker naar keuze.
+Elke radiozender wordt een speaker in Homey, met het logo van de zender en de hoes van het nummer dat speelt. Op een Homey Portal veeg je naar de volgende zender en draai je aan de ring voor het volume. De radio speelt op een Google Cast- of HEOS-speaker naar keuze, en met een Flow-kaart gebruik je elke andere speaker.
