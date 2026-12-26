@@ -25,6 +25,8 @@ In stand-by negeert een Marantz-receiver het volume. Hij start dan op het volume
 
 `lib/nowplaying.js` vraagt tijdens het afspelen het huidige nummer op bij de zender (NPO, Qmusic, Joe) of zijn streamingdienst (Triton). Geeft die geen hoes, dan zoekt de app hem op artiest en titel in de iTunes Search API van Apple. Zonder nummer of hoes blijft het zenderlogo staan.
 
+De hoes hoort te wisselen op het moment dat je het nieuwe nummer hoort, en dat is niet het moment waarop de zender het meldt. Qmusic en Joe melden een nummer ruim voordat het uit de speaker komt: `delay` in `nowPlaying` is het aantal seconden dat de app daarom wacht. Sky Radio, 100% NL en KINK melden een nummer juist te laat, maar sturen de titel mee in de stream. Met `stream: true` leest de app rond het einde van een nummer die titel, en loopt hij niet meer achter.
+
 De speaker krijgt bij het starten het adres van het plaatje van de radio mee. Daardoor toont ook het eigen apparaat van de speaker in Homey (bijvoorbeeld van de Chromecast-app) steeds de huidige hoes. Na een herstart van de app heeft het plaatje een nieuw adres. Speelt de speaker dan nog, dan start de app de stream één keer opnieuw.
 
 BNR, GPR Sportradio, Arrow Classic Rock en Classicnl hebben geen bron en tonen altijd het logo.
