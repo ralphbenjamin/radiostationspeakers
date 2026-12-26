@@ -178,3 +178,8 @@ test('a title in the stream that the station never announces disappears', async 
   nowPlaying.last.get('s').end = Date.now() - 1;
   assert.equal((await nowPlaying.get(station)).title, 'Old', 'back to what the station says');
 });
+
+test('cover: a title written with or without a space is the same', () => {
+  const results = [{ trackName: 'Wonderful Christmastime (Remastered 2011)', artistName: 'Paul McCartney', artworkUrl100: 'https://x/100x100bb.jpg' }];
+  assert.equal(pickCover(results, { title: 'Wonderful Christmas Time', artist: 'Paul McCartney' }), 'https://x/600x600bb.jpg');
+});
