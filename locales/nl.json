@@ -14,6 +14,8 @@
     "stationsHint": "Tik in de volgorde waarin je ze op de Portal wilt doorlopen.",
     "name": "Naam",
     "save": "Opslaan",
+    "chooseSpeaker": "Kies eerst een speaker",
+    "chooseStation": "Kies eerst een zender",
     "missing": "niet gevonden"
   }
 }

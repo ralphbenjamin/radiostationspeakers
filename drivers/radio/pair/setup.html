@@ -1,5 +1,5 @@
 <style>
-  .pr { color: var(--homey-text-color, #222); font-size: 16px; padding-bottom: 90px; }
+  .pr { color: var(--homey-text-color, #222); font-size: 16px; padding-bottom: 104px; }
   .pr h2 { font-size: 15px; font-weight: 700; margin: 22px 0 4px; }
   .pr p { font-size: 13px; opacity: .7; margin: 0 0 10px; }
   .pr select, .pr input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; font: inherit;
@@ -13,9 +13,13 @@
   .pr-station[aria-pressed=true] { font-weight: 700; }
   .pr-order { position: absolute; top: -4px; left: calc(50% + 20px); min-width: 24px; height: 24px; line-height: 24px;
     border-radius: 12px; background: #c2185b; color: #fff; font-size: 13px; font-weight: 700; }
-  .pr-save { position: fixed; left: 16px; right: 16px; bottom: 16px; height: 50px; border: 0; border-radius: 12px;
-    background: #c2185b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-  .pr-save:disabled { background: #999; cursor: default; }
+  /* A solid bar, so the stations scroll underneath it instead of showing through. */
+  .pr-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 16px 16px;
+    background: var(--homey-background-color, #fff); border-top: 1px solid rgba(128,128,128,.35); }
+  .pr .pr-save { display: block; width: 100%; height: 50px; margin: 0; border: 0; border-radius: 12px; opacity: 1;
+    background: #c2185b !important; color: #fff !important; font: inherit; font-weight: 700; cursor: pointer; }
+  .pr .pr-save:disabled { background: rgba(128,128,128,.3) !important; color: var(--homey-text-color, #222) !important;
+    font-weight: 400; cursor: default; }
 </style>
 
 <div class="pr">
@@ -29,7 +33,7 @@
   <h2 data-text="setup.stations"></h2>
   <p data-text="setup.stationsHint"></p>
   <div class="pr-grid" id="pr-stations"></div>
-  <button class="pr-save" id="pr-save" data-text="setup.save" disabled></button>
+  <div class="pr-bar"><button class="pr-save" id="pr-save" type="button" disabled></button></div>
 </div>
 
 <script type="application/javascript">
@@ -58,6 +62,8 @@
   function update() {
     $('pr-flow').hidden = chosen !== key(FLOW);
     $('pr-save').disabled = saving || !speaker() || !selected.length;
+    // The button says what is still missing.
+    $('pr-save').textContent = Homey.__(!speaker() ? 'setup.chooseSpeaker' : !selected.length ? 'setup.chooseStation' : 'setup.save');
     if (!named) {
       var only = selected.length === 1 && stations.find(function (item) { return item.id === selected[0]; });
       var where = speaker() && speaker().type !== 'flow' ? speaker().name.trim() : '';

@@ -14,6 +14,8 @@
     "stationsHint": "Tap them in the order you want to swipe through on the Portal.",
     "name": "Name",
     "save": "Save",
+    "chooseSpeaker": "Choose a speaker first",
+    "chooseStation": "Choose a station first",
     "missing": "not found"
   }
 }
