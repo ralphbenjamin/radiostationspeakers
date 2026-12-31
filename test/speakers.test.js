@@ -27,7 +27,7 @@ before(() => {
 after(() => fs.rmSync(dir, { recursive: true }));
 
 async function fakeCast(options = {}) {
-  const state = { volume: 0.3, app: null, media: null, received: [], sockets: new Set() };
+  const state = { volume: 0.3, app: null, media: null, received: [], stopped: [], sockets: new Set() };
   const server = tls.createServer(certificate, socket => {
     state.sockets.add(socket);
     let buffer = Buffer.alloc(0);
@@ -58,6 +58,10 @@ async function fakeCast(options = {}) {
         } else if (payload.type === 'SET_VOLUME') {
           state.volume = payload.volume.level;
           receiver();
+        } else if (payload.type === 'STOP' && isMedia) {
+          state.stopped.push(payload.mediaSessionId);
+          state.media = null;
+          reply({ type: 'MEDIA_STATUS', status: [] });
         } else if (payload.type === 'STOP') {
           state.app = null;
           state.media = null;
@@ -70,7 +74,7 @@ async function fakeCast(options = {}) {
           state.media = payload.media;
           reply({ type: 'MEDIA_STATUS', status: [{ playerState: 'BUFFERING', media: state.media }] });
         } else if (payload.type === 'GET_STATUS' && isMedia) {
-          reply({ type: 'MEDIA_STATUS', status: state.media ? [{ playerState: 'PLAYING', media: state.media }] : [] });
+          reply({ type: 'MEDIA_STATUS', status: state.media ? [{ mediaSessionId: 7, playerState: 'PLAYING', media: state.media }] : [] });
         } else if (payload.type === 'GET_STATUS') {
           receiver();
         }
@@ -107,6 +111,8 @@ test('cast: play, volume, stop', async () => {
   assert.equal(state.media.streamType, 'LIVE');
   assert.equal(state.sockets.size, 1, 'one connection is reused');
   await speaker.stop();
+  assert.deepEqual(state.stopped, [7], 'the stream is stopped before the player closes');
+  assert.equal(state.app, null);
   assert.equal((await speaker.status()).playing, false);
   close();
 });
